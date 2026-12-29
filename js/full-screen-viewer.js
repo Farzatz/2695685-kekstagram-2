@@ -9,7 +9,8 @@ import {
   getTotalCommentCountElement,
   getLikesCountElement,
   getCaptionElement,
-  getImageElement
+  getImageElement,
+  getOverlay
 } from './dom.js';
 
 const COMMENTS_PER_PAGE = 5;
@@ -19,11 +20,12 @@ let cachedBigPicture = null;
 
 const closeFullScreen = () => {
   const body = getBody();
+  const editOverlay = getOverlay();
 
   if (cachedBigPicture) {
     cachedBigPicture.classList.add('hidden');
   }
-  if (body) {
+  if (body && (!editOverlay || editOverlay.classList.contains('hidden'))) {
     body.classList.remove('modal-open');
   }
   currentCommentsShown = 0;
@@ -42,7 +44,8 @@ const setupCloseHandlers = () => {
   closeButton.addEventListener('click', closeFullScreen);
 
   document.addEventListener('keydown', (evt) => {
-    if (isEscapeKey(evt)) {
+    if (isEscapeKey(evt) && !cachedBigPicture.classList.contains('hidden')) {
+      evt.preventDefault();
       closeFullScreen();
     }
   });

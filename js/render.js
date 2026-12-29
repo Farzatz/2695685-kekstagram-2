@@ -1,6 +1,9 @@
 import { getData } from './api.js';
 import{debounce} from './util.js';
 
+const RANDOM_PHOTOS_COUNT = 10;
+const FILTER_DEBOUNCE_DELAY = 500;
+
 // Функция для показа блока фильтров
 const showFiltersBlock = () => {
   const filtersBlock = document.querySelector('.img-filters');
@@ -47,7 +50,7 @@ const renderThumbs = (thumbsList) => {
   showFiltersBlock();
 };
 
-const getRandomPhotos = (photos, count = 10) => {
+const getRandomPhotos = (photos, count = RANDOM_PHOTOS_COUNT) => {
   const shuffled = [...photos].sort(() => 0.5 - Math.random());
   return shuffled.slice(0, Math.min(count, photos.length));
 };
@@ -59,6 +62,7 @@ const sortByComments = (photos) =>
 let currentFilter = 'default';
 let allPhotosData = [];
 let isDataLoaded = false;
+let activeFilterButton = null;
 
 const applyFilter = () => {
   if (!isDataLoaded || !allPhotosData.length) {
@@ -69,7 +73,7 @@ const applyFilter = () => {
 
   switch (currentFilter) {
     case 'random':
-      filteredPhotos = getRandomPhotos(allPhotosData, 10);
+      filteredPhotos = getRandomPhotos(allPhotosData, RANDOM_PHOTOS_COUNT);
       break;
     case 'discussed':
       filteredPhotos = sortByComments(allPhotosData);
@@ -81,7 +85,7 @@ const applyFilter = () => {
   renderThumbs(filteredPhotos);
 };
 
-const debouncedApplyFilter = debounce(applyFilter, 500);
+const debouncedApplyFilter = debounce(applyFilter, FILTER_DEBOUNCE_DELAY);
 
 const setupFilterHandlers = () => {
   if (!showFiltersBlock()) {
@@ -96,21 +100,30 @@ const setupFilterHandlers = () => {
   }
 
   filterButtons.forEach((button) => {
+    if (button.dataset.filterHandlerAttached) {
+      return;
+    }
+
     button.addEventListener('click', (evt) => {
-      filterButtons.forEach((btn) =>
-        btn.classList.remove('img-filters__button--active')
-      );
+      const filterButton = evt.currentTarget;
+      if (activeFilterButton) {
+        activeFilterButton.classList.remove('img-filters__button--active');
+      }
 
-      evt.target.classList.add('img-filters__button--active');
+      filterButton.classList.add('img-filters__button--active');
+      activeFilterButton = filterButton;
 
-      currentFilter = evt.target.id.replace('filter-', '');
+      currentFilter = filterButton.id.replace('filter-', '');
 
       debouncedApplyFilter();
     });
+    button.dataset.filterHandlerAttached = 'true';
   });
 
-  if (defaultFilterButton) {
+  activeFilterButton = document.querySelector('.img-filters__button--active');
+  if (!activeFilterButton && defaultFilterButton) {
     defaultFilterButton.classList.add('img-filters__button--active');
+    activeFilterButton = defaultFilterButton;
   }
 
   return true;

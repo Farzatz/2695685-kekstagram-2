@@ -13,6 +13,10 @@ import {
 } from './dom.js';
 import { SCALE, EFFECTS, DEFAULT_EFFECT } from './data.js';
 
+let currentEffect = DEFAULT_EFFECT;
+let previewImage;
+let effectLevelValue;
+
 const getCurrentEffect = () => {
   const effectsList = getEffectsList();
   if (!effectsList) {
@@ -25,9 +29,9 @@ const getCurrentEffect = () => {
 
 const applyScaleToImage = (scalePercent) => {
   const scaleValue = scalePercent / 100;
-  const previewImage = getPreviewImage();
-  if (previewImage) {
-    previewImage.style.transform = `scale(${scaleValue})`;
+  const scalePreviewImage = getPreviewImage();
+  if (scalePreviewImage) {
+    scalePreviewImage.style.transform = `scale(${scaleValue})`;
   }
 };
 
@@ -44,7 +48,6 @@ const updateScale = (newValue) => {
 };
 
 const applyEffectToImage = (effect, value) => {
-  const previewImage = getPreviewImage();
   if (!previewImage) {
     return;
   }
@@ -76,13 +79,11 @@ const createEffectSlider = (slider, effect) => {
 
 const addSliderEventListeners = (slider) => {
   slider.noUiSlider.on('update', (values, handle) => {
-    const currentEffect = getCurrentEffect();
     const effectConfig = EFFECTS[currentEffect];
     const value = Number(values[handle]);
-    const valueDisplay = getEffectLevelValue();
-    if (valueDisplay) {
-      valueDisplay.textContent = `${value}${effectConfig.unit}`;
-      valueDisplay.value = value;
+    if (effectLevelValue) {
+      effectLevelValue.textContent = `${value}${effectConfig.unit}`;
+      effectLevelValue.value = value;
     }
 
     applyEffectToImage(currentEffect, value);
@@ -92,6 +93,8 @@ const addSliderEventListeners = (slider) => {
 const initEffectSlider = () => {
   const slider = getEffectLevelSlider();
   const container = getEffectLevelContainer();
+  previewImage = getPreviewImage();
+  effectLevelValue = getEffectLevelValue();
 
   if (!slider || !container) {
     // eslint-disable-next-line no-console
@@ -114,19 +117,21 @@ const initEffectSlider = () => {
 const updateEffectSlider = (effect) => {
   const slider = getEffectLevelSlider();
   const container = getEffectLevelContainer();
-  const valueDisplay = getEffectLevelValue();
 
-  if (!slider || !slider.noUiSlider || !container || !valueDisplay) {
+  if (!slider || !slider.noUiSlider || !container || !effectLevelValue) {
     return;
   }
 
+  currentEffect = effect;
   const effectConfig = EFFECTS[effect];
 
   if (effect === 'none') {
     container.classList.add('hidden');
-    getPreviewImage().style.filter = 'none';
-    valueDisplay.textContent = '0';
-    valueDisplay.value = '0';
+    if (previewImage) {
+      previewImage.style.filter = 'none';
+    }
+    effectLevelValue.textContent = '0';
+    effectLevelValue.value = '0';
 
     slider.noUiSlider.set(0);
   } else {
@@ -137,7 +142,7 @@ const updateEffectSlider = (effect) => {
     });
 
     container.classList.remove('hidden');
-    valueDisplay.textContent = `${effectConfig.max}${effectConfig.unit}`;
+    effectLevelValue.textContent = `${effectConfig.max}${effectConfig.unit}`;
 
     applyEffectToImage(effect, effectConfig.max);
   }
@@ -233,9 +238,9 @@ const resetImageFormState = () => {
     fileInput.value = '';
   }
 
-  const previewImage = getPreviewImage();
-  if (previewImage) {
-    previewImage.src = 'img/upload-default-image.jpg';
+  const resetPreviewImage = getPreviewImage();
+  if (resetPreviewImage) {
+    resetPreviewImage.src = 'img/upload-default-image.jpg';
   }
 };
 
