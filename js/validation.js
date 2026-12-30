@@ -1,44 +1,14 @@
-const validateHashtags = (value) => {
+const MAX_HASHTAGS_COUNT = 5;
+const MAX_HASHTAG_LENGTH = 20;
+const MAX_COMMENT_LENGTH = 140;
+
+const getHashtagValidationError = (value) => {
   if (!value.trim()) {
-    return true;
+    return null;
   }
 
   const hashtags = value.trim().split(/\s+/);
-  if (hashtags.length > 5) {
-    return false;
-  }
-
-  const seenHashtags = new Set();
-  for (const hashtag of hashtags) {
-    if (!hashtag.startsWith('#')) {
-      return false;
-    }
-    if (hashtag.length === 1) {
-      return false;
-    }
-    if (hashtag.length > 20) {
-      return false;
-    }
-    const tagContent = hashtag.slice(1);
-    if (!/^[a-zA-Z0-9]+$/.test(tagContent)) {
-      return false;
-    }
-
-    const lowerHashtag = hashtag.toLowerCase();
-    if (seenHashtags.has(lowerHashtag)) {
-      return false;
-    }
-    seenHashtags.add(lowerHashtag);
-  }
-  return true;
-};
-
-const getHashtagError = (value) => {
-  if (!value.trim()) {
-    return true;
-  }
-  const hashtags = value.trim().split(/\s+/);
-  if (hashtags.length > 5) {
+  if (hashtags.length > MAX_HASHTAGS_COUNT) {
     return 'Нельзя указать больше пяти хэштегов';
   }
 
@@ -50,20 +20,30 @@ const getHashtagError = (value) => {
     if (hashtag.length === 1) {
       return 'Хэштег не может состоять только из одной решётки';
     }
-    if (hashtag.length > 20) {
+    if (hashtag.length > MAX_HASHTAG_LENGTH) {
       return 'Максимальная длина хэштега — 20 символов';
     }
     const tagContent = hashtag.slice(1);
-    if (!/^[a-zA-Z0-9]+$/.test(tagContent)) {
+    if (!/^[a-zA-Zа-яА-Я0-9]+$/.test(tagContent)) {
       return 'Хэштег может содержать только буквы и цифры после решётки';
     }
+
     const lowerHashtag = hashtag.toLowerCase();
     if (seenHashtags.has(lowerHashtag)) {
       return 'Один и тот же хэштег не может быть использован дважды';
     }
     seenHashtags.add(lowerHashtag);
   }
-  return 'Неверный формат хэштегов';
+  return null;
+};
+
+const validateHashtags = (value) => getHashtagValidationError(value) === null;
+
+const getHashtagError = (value) => {
+  if (!value.trim()) {
+    return true;
+  }
+  return getHashtagValidationError(value) || 'Неверный формат хэштегов';
 };
 
 const initValidation = (uploadForm, hashtagsInput, descriptionInput) => {
@@ -75,7 +55,7 @@ const initValidation = (uploadForm, hashtagsInput, descriptionInput) => {
       successClass: 'img-upload__field-wrapper--valid',
       errorTextParent: 'img-upload__field-wrapper',
       errorTextTag: 'div',
-      errorTextClass: 'pristine-error'
+      errorTextClass: 'img-upload__field-wrapper--error'
     });
 
     if (hashtagsInput) {
@@ -91,7 +71,7 @@ const initValidation = (uploadForm, hashtagsInput, descriptionInput) => {
     if (descriptionInput) {
       pristine.addValidator(
         descriptionInput,
-        (value) => value.length <= 140,
+        (value) => value.length <= MAX_COMMENT_LENGTH,
         'Длина комментария не может превышать 140 символов',
         1,
         false

@@ -33,6 +33,10 @@ const initUploadForm = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         previewImage.src = e.target.result;
+        const effectPreviews = document.querySelectorAll('.effects__preview');
+        effectPreviews.forEach((effectPreview) => {
+          effectPreview.style.backgroundImage = `url("${e.target.result}")`;
+        });
         showEditForm(overlay, body);
       };
       reader.readAsDataURL(file);
