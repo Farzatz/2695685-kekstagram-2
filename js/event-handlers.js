@@ -48,7 +48,7 @@ const onSuccessKeydown = (evt) => {
 };
 
 const onSuccessClickOutside = (evt) => {
-  if (!currentSuccessElement?.contains(evt.target)) {
+  if (evt.target === currentSuccessElement) {
     removeSuccessMessage();
   }
 };
@@ -62,7 +62,7 @@ const onErrorKeydown = (evt) => {
 };
 
 const onErrorClickOutside = (evt) => {
-  if (!currentErrorElement?.contains(evt.target)) {
+  if (evt.target === currentErrorElement) {
     removeErrorMessage();
   }
 };
@@ -157,8 +157,19 @@ const setupEventHandlers = (
   onCancelClick,
   onSubmitSuccess
 ) => {
+  let formStateVersion = 0;
+
+  if (fileInput) {
+    fileInput.addEventListener('change', () => {
+      formStateVersion += 1;
+    });
+  }
+
   if (cancelButton && onCancelClick) {
-    cancelButton.addEventListener('click', onCancelClick);
+    cancelButton.addEventListener('click', (evt) => {
+      formStateVersion += 1;
+      onCancelClick(evt);
+    });
   }
 
   if (uploadForm) {
@@ -169,15 +180,22 @@ const setupEventHandlers = (
         return;
       }
 
+      formStateVersion += 1;
+      const submittedFormStateVersion = formStateVersion;
+
       try {
         const formData = new FormData(uploadForm);
 
         await sendFormData(formData);
 
         showSuccessMessage();
-        onSubmitSuccess();
+        if (submittedFormStateVersion === formStateVersion) {
+          onSubmitSuccess();
+        }
       } catch (error) {
-        showErrorMessage('Не удалось отправить форму. Проверьте подключение и попробуйте ещё раз.');
+        if (submittedFormStateVersion === formStateVersion) {
+          showErrorMessage('Не удалось отправить форму. Проверьте подключение и попробуйте ещё раз.');
+        }
       }
     });
   }
@@ -193,6 +211,7 @@ const setupEventHandlers = (
       const isInInput = document.activeElement === hashtagsInput || document.activeElement === descriptionInput;
       if (!isInInput) {
         evt.preventDefault();
+        formStateVersion += 1;
         hideEditForm(overlay, body, fileInput, previewImage, hashtagsInput, descriptionInput, pristine);
         resetImageFormState();
       }
@@ -202,6 +221,7 @@ const setupEventHandlers = (
   if (overlay) {
     overlay.addEventListener('click', (evt) => {
       if (!evt.target.closest('.img-upload__wrapper')) {
+        formStateVersion += 1;
         hideEditForm(overlay, body, fileInput, previewImage, hashtagsInput, descriptionInput, pristine);
         resetImageFormState();
       }

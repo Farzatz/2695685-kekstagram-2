@@ -3,6 +3,7 @@ import{debounce} from './util.js';
 
 const RANDOM_PHOTOS_COUNT = 10;
 const FILTER_DEBOUNCE_DELAY = 500;
+let allPhotosData = [];
 
 // Функция для показа блока фильтров
 const showFiltersBlock = () => {
@@ -31,6 +32,7 @@ const renderThumbs = (thumbsList) => {
     const img = element.querySelector('.picture__img');
     const likes = element.querySelector('.picture__likes');
     const comments = element.querySelector('.picture__comments');
+    const originalIndex = allPhotosData.findIndex((photo) => photo === data);
 
     if (img) {
       img.src = data.url;
@@ -42,7 +44,7 @@ const renderThumbs = (thumbsList) => {
     if (comments) {
       comments.textContent = data.comments?.length || 0;
     }
-    element.dataset.id = index;
+    element.dataset.id = originalIndex >= 0 ? originalIndex : index;
     fragment.appendChild(element);
   });
   picturesContainer.appendChild(fragment);
@@ -60,7 +62,6 @@ const sortByComments = (photos) =>
 
 
 let currentFilter = 'default';
-let allPhotosData = [];
 let isDataLoaded = false;
 let activeFilterButton = null;
 
@@ -86,6 +87,20 @@ const applyFilter = () => {
 };
 
 const debouncedApplyFilter = debounce(applyFilter, FILTER_DEBOUNCE_DELAY);
+
+const showDataError = () => {
+  const errorTemplate = document.querySelector('#data-error');
+  if (!errorTemplate) {
+    return;
+  }
+
+  document.querySelector('.data-error')?.remove();
+
+  const errorElement = errorTemplate.content.cloneNode(true).firstElementChild;
+  if (errorElement) {
+    document.body.appendChild(errorElement);
+  }
+};
 
 const setupFilterHandlers = () => {
   if (!showFiltersBlock()) {
@@ -143,8 +158,9 @@ const loadThumbsFromServer = async () => {
     applyFilter();
     setupFilterHandlers();
     return allPhotosData;
-  } catch (error) {
-    throw new Error(`Критическая ошибка загрузки: ${error.message}`);
+  } catch {
+    showDataError();
+    return [];
   }
 };
 

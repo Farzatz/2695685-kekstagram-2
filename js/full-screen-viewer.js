@@ -111,6 +111,7 @@ const fillPostData = (photoData) => {
 
   if (imageEl) {
     imageEl.src = photoData.url;
+    imageEl.alt = photoData.description || 'Фотография пользователя';
   }
   if (likesEl) {
     likesEl.textContent = photoData.likes;
@@ -119,7 +120,7 @@ const fillPostData = (photoData) => {
     totalCommentsEl.textContent = photoData.comments.length;
   }
   if (captionEl) {
-    captionEl.textContent = photoData.descriptions || '';
+    captionEl.textContent = photoData.description || '';
   }
 };
 

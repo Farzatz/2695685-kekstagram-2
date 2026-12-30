@@ -24,7 +24,7 @@ const getHashtagValidationError = (value) => {
       return 'Максимальная длина хэштега — 20 символов';
     }
     const tagContent = hashtag.slice(1);
-    if (!/^[a-zA-Z0-9]+$/.test(tagContent)) {
+    if (!/^[a-zA-Zа-яА-Я0-9]+$/.test(tagContent)) {
       return 'Хэштег может содержать только буквы и цифры после решётки';
     }
 
@@ -55,7 +55,7 @@ const initValidation = (uploadForm, hashtagsInput, descriptionInput) => {
       successClass: 'img-upload__field-wrapper--valid',
       errorTextParent: 'img-upload__field-wrapper',
       errorTextTag: 'div',
-      errorTextClass: 'pristine-error'
+      errorTextClass: 'img-upload__field-wrapper--error'
     });
 
     if (hashtagsInput) {

@@ -53,7 +53,7 @@ const applyEffectToImage = (effect, value) => {
   }
   const effectConfig = EFFECTS[effect];
   if (effect === 'none' || !effectConfig.filter) {
-    previewImage.style.filter = 'none';
+    previewImage.style.removeProperty('filter');
     return;
   }
 
@@ -128,7 +128,7 @@ const updateEffectSlider = (effect) => {
   if (effect === 'none') {
     container.classList.add('hidden');
     if (previewImage) {
-      previewImage.style.filter = 'none';
+      previewImage.style.removeProperty('filter');
     }
     effectLevelValue.textContent = '0';
     effectLevelValue.value = '0';
@@ -242,6 +242,11 @@ const resetImageFormState = () => {
   if (resetPreviewImage) {
     resetPreviewImage.src = 'img/upload-default-image.jpg';
   }
+
+  const effectPreviews = document.querySelectorAll('.effects__preview');
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.removeProperty('background-image');
+  });
 };
 
 export { initScaleControls, resetImageFormState, getCurrentEffect };
