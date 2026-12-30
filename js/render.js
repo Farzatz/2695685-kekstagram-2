@@ -23,7 +23,7 @@ const renderThumbs = (thumbsList) => {
     return;
   }
 
-  picturesContainer.querySelectorAll('.picture').forEach((el) => el.remove());
+  picturesContainer.querySelectorAll('.picture').forEach((element) => element.remove());
 
   const fragment = document.createDocumentFragment();
 
